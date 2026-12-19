@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Brand assets</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Courier+Prime:wght@700&family=Libre+Barcode+39+Text&display=swap" rel="stylesheet">
+<style>html, body { margin: 0; background: #0f1012; } canvas { display: block; }</style></head><body>
+<script type="module">
+// Dev-only: draws one brand image at its exact pixel size for a headless screenshot.
+// ?asset=og | icon-192 | icon-512 | apple-touch-icon
+import { CLIP_FONTS, splitInk, stamp, ticket } from '/src/engine/clip.ts';
+await Promise.all(CLIP_FONTS.map((f) => document.fonts.load(f)));
+const asset = new URLSearchParams(location.search).get('asset') ?? 'og';
+const c = document.createElement('canvas');
+const g = c.getContext('2d');
+if (asset === 'og') {
+  c.width = 1200;
+  c.height = 630;
+  const img = new Image();
+  img.src = './og-bg.jpg';
+  await img.decode();
+  g.drawImage(img, 0, 0, 1200, (1200 * img.height) / img.width);
+  g.fillStyle = 'rgba(10,10,12,0.45)';
+  g.fillRect(0, 0, 1200, 630);
+  ticket(g, 70, 70, 700, 490, 1, 560);
+  g.fillStyle = '#5c5345';
+  g.font = '700 20px "Courier Prime"';
+  g.fillText('ADMIT ONE · STAND B · ROW 8 · SEAT 8', 110, 120);
+  g.font = '900 122px "Big Shoulders Display"';
+  g.fillStyle = splitInk(g, 160, 272);
+  g.fillText('HALF-TURN', 104, 268);
+  g.fillStyle = '#1a1a1a';
+  g.font = '700 28px "Courier Prime"';
+  g.fillText('First-person football.', 110, 350);
+  g.fillText('Be the 8. Find the pass.', 110, 388);
+  g.fillStyle = '#c8102e';
+  g.font = '900 44px "Big Shoulders Display"';
+  g.fillText('PLAY FREE IN YOUR BROWSER →', 110, 500);
+  g.fillStyle = '#1a1a1a';
+  g.font = '60px "Libre Barcode 39 Text"';
+  g.save();
+  g.translate(705, 315);
+  g.rotate(-Math.PI / 2);
+  g.textAlign = 'center';
+  g.fillText('*HALFTURN*', 0, 10);
+  g.restore();
+  stamp(g, '38 MATCHES', 'ONE SEASON AS THE 8', 975, 190, 58, '#c8102e', 1, -0.12);
+} else {
+  const n = asset === 'icon-512' ? 512 : asset === 'icon-192' ? 192 : 180;
+  c.width = c.height = n;
+  g.scale(n / 64, n / 64);
+  g.fillStyle = '#0f1012';
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#c8102e';
+  g.beginPath();
+  g.roundRect(5, 8, 54, 48, 4);
+  g.fill();
+  g.fillStyle = '#0f1012';
+  for (const x of [5, 59]) {
+    g.beginPath();
+    g.arc(x, 32, 6, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.strokeStyle = '#fbf6ea';
+  g.lineWidth = 2;
+  g.setLineDash([3, 3]);
+  g.beginPath();
+  g.moveTo(45, 12);
+  g.lineTo(45, 52);
+  g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#fbf6ea';
+  g.font = '900 44px "Big Shoulders Display"';
+  g.textAlign = 'center';
+  g.fillText('8', 26, 49);
+}
+document.body.appendChild(c);
+document.title = 'ready';
+</script></body></html>

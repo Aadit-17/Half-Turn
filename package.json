@@ -1,0 +1,23 @@
+{
+  "name": "halfturn",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "sim": "npx -y tsx scripts/moments.ts 60 && npx -y tsx scripts/dribble.ts && npx -y tsx scripts/through.ts && npx -y tsx scripts/touchline.ts && npx -y tsx scripts/catalogue.ts && npx -y tsx scripts/rules.ts && npx -y tsx scripts/movement.ts && npx -y tsx scripts/receive.ts && npx -y tsx scripts/solo.ts"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.169.0",
+    "typescript": "5.6",
+    "vite": "^5.4.21"
+  },
+  "description": "Half-Turn: a first-person football game about passing. Be the 8, look before the ball arrives, then choose."
+}

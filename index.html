@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Half-Turn · First-person football</title>
+<meta name="description" content="A first-person football game about passing. You are the 8: look before the ball arrives, then choose. Play a 38-match season free in your browser.">
+<meta name="theme-color" content="#c8102e">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="%VITE_SITE_URL%/">
+<!-- Link previews (Open Graph and Twitter/X cards). VITE_SITE_URL is set in .env.production. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Half-Turn">
+<meta property="og:title" content="Half-Turn · Be the 8. Find the pass.">
+<meta property="og:description" content="First-person football about passing. Scan, receive on the half-turn and pick the pass, through a 38-match season. Free in your browser.">
+<meta property="og:url" content="%VITE_SITE_URL%/">
+<meta property="og:image" content="%VITE_SITE_URL%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Half-Turn matchday ticket over a floodlit stadium: Play free in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Half-Turn · Be the 8. Find the pass.">
+<meta name="twitter:description" content="First-person football about passing. Free in your browser.">
+<meta name="twitter:image" content="%VITE_SITE_URL%/og.png">
+<meta name="author" content="aadit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Libre+Barcode+39+Text&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- #stage holds the WebGL canvas, #hud the engine's in-game overlay, #ui the season screens. -->
+<div id="stage"></div>
+<div id="hud"></div>
+<div id="ui"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

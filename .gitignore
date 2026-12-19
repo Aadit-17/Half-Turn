@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+.wrangler/
+# Local and secret env files never go in the repo; .env.production holds public build settings.
+.env
+.env.*.local
+__pycache__/
+# Working notes and design experiments stay local.
+HANDOFF.md
+preview/*
+!preview/brand.html
+!preview/og-bg.jpg
+tools/build_quat.py

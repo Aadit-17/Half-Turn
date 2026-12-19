@@ -1,0 +1,275 @@
+// A. Build-up against a high press (docs/moments-catalogue.md).
+// Opponent numbers follow the engine's shape tables (on our right: them 2, 4, 7, and 6 or 10), so
+// markers stay on their side once the AI takes over; where the research names another number, the role wins.
+import type { MomentDef, R, Who } from '../moments';
+
+/**
+ * Keeps a player around a spot for several seconds (the AI would otherwise pull him back to his
+ * shape). A range for x picks a fresh depth on every leg, so how high he holds varies.
+ */
+const hold = (who: Who, x: R, z: number, at = 0) => {
+  const leg = (d: number): R => (typeof x === 'number' ? x + d : [x[0], x[1]]);
+  return { who, at, to: [[leg(-2), z], [leg(2), z], [leg(-2), z], [leg(2), z]], speed: 1.2 } as const;
+};
+/** Keeps a player (placed at x, z) on that spot for `secs`, then hands him back to the AI. */
+const stay = (who: Who, x: number, z: number, secs: number) => ({ who, at: 0, to: [[x + 1.5 + secs * 0.5, z]] as const, speed: 0.5 });
+
+export const pressBuildup: readonly MomentDef[] = [
+  {
+    id: 'third-man-off-the-nine',
+    kind: 'buildup',
+    title: 'The Third Man Up',
+    brief: "Their striker's cover shadow is on you, so the centre-back goes into the 9, who has dropped deep to set it back to you. Their 6 has jumped up with him.",
+    passes: [1, 2],
+    shape: { them: '4231', block: 'high' },
+    ball: [-34, 9],
+    me: [[-19, -17], [7, 9]],
+    service: {
+      chain: [
+        { from: 'us4', to: 'us9', at: 0.6 },
+        { from: 'us9', to: 'me', at: [1.5, 1.8] },
+      ],
+    },
+    place: [
+      { who: 'us9', at: [-8, -3] },
+      { who: 'us10', at: [0, -8] },
+      { who: 'us7', at: [-2, 28] },
+      { who: 'us6', at: [-26, 0] },
+      { who: 'us2', at: [[-9, -5], 30] },
+      { who: 'us3', at: [[-10, -6], -30] },
+      { who: 'them9', at: [-27, 5] },
+      { who: 'them6', at: [-5, 1] },
+      { who: 'them7', at: [-9, 16] },
+      { who: 'them10', at: [-21, 1] },
+    ],
+    // Their 9 curves onto the centre-back; their wide man shadows the lane to the winger, then jumps.
+    press: [
+      { who: 'them9', at: 0 },
+      { who: 'them7', at: [2.4, 2.8] },
+    ],
+    runs: [
+      { who: 'us9', at: 0, to: [[-12, -3]], speed: 6 },
+      // Their 6 follows the 9 and stays with him, which is the hole the 10 spins into.
+      { who: 'them6', at: 0.4, to: [[-10, -2], [-12, -1], [-14, 2]], speed: 4 },
+      // Their 10 screens our 6.
+      hold('them10', -21, 1),
+      { who: 'us10', at: [1.4, 2.0], to: [[2, [0, 4]]], speed: 7.4 },
+      hold('us2', -6, 30),
+      hold('us3', -8, -30),
+    ],
+  },
+  {
+    id: 'bounce-and-spin',
+    kind: 'buildup',
+    title: 'Lay It and Spin',
+    brief: 'You show for the centre-back and their midfielder is coming hard onto your back. The 6 is square of you, facing forward and free.',
+    passes: 2,
+    shape: { them: '442', block: 'high' },
+    ball: [-34, 8],
+    me: [[-21, -19], [5, 7]],
+    service: { from: 'us4', at: 0.7 },
+    place: [
+      { who: 'us6', at: [-25, -3] },
+      { who: 'us7', at: [[-5, 1], 28] },
+      { who: 'us9', at: [8, 0] },
+      { who: 'them6', at: [[7, 9], [1, 3]], rel: 'me' },
+      { who: 'them8', at: [-8, -2] },
+      { who: 'them9', at: [-28, 4] },
+      { who: 'them10', at: [-28, -5] },
+      { who: 'them7', at: [-22, 22] },
+      { who: 'them11', at: [-22, -22] },
+    ],
+    press: [{ who: 'them6', at: [1.5, 1.9] }],
+    // Their wide men are up on our full-backs, so the 6 is the only free man.
+    runs: [hold('us7', [-5, 1], 28), hold('us9', -2, 0), hold('them7', -22, 22), hold('them11', -22, -22)],
+  },
+  {
+    id: 'out-of-the-cover-shadow',
+    kind: 'buildup',
+    title: 'Out of the Shadow',
+    brief: 'Their striker is curving his run onto your centre-back and he is standing right between the ball and you. Their wide man is lurking between you and your full-back.',
+    passes: 1,
+    limit: 13,
+    shape: { them: '442', block: 'high' },
+    ball: [-38, 9],
+    me: [[-27, -25], [8, 10]],
+    service: { from: 'us4', at: [1.6, 2.4] },
+    place: [
+      { who: 'us6', at: [-24, -4] },
+      { who: 'us2', at: [-16, 31] },
+      { who: 'us7', at: [-4, 26] },
+      { who: 'them9', at: [-31, 8.5] },
+      { who: 'them7', at: [-25, 22] },
+      { who: 'them2', at: [0, 27] },
+      { who: 'them10', at: [-27, -2] },
+      { who: 'them11', at: [-28, -19] },
+    ],
+    press: [
+      { who: 'them9', at: 0 },
+      { who: 'them7', at: [3.4, 3.8] },
+    ],
+    runs: [
+      { who: 'them9', at: 0.2, to: [[-35, 9]], speed: 2.5 },
+      stay('them7', -25, 22, 3.4),
+      hold('us6', -24, -4),
+      hold('us2', -16, 31),
+      hold('them2', 0, 27),
+      // Their other striker screens our 6.
+      hold('them10', -27, -2),
+      hold('us7', -4, 26),
+      // Their far-side wide man is up on our left-back.
+      hold('them11', -28, -19),
+    ],
+  },
+  {
+    id: 'drop-into-the-back-line',
+    kind: 'buildup',
+    title: 'Drop Into the Line',
+    brief: 'Their two strikers have gone man for man onto your centre-backs, so you have dropped in wide of one of them. Their wide man has a choice to make between you and your full-back.',
+    passes: [1, 2],
+    shape: { them: '442', block: 'high' },
+    ball: [-40, 7],
+    me: [[-40, -36], [16, 18]],
+    service: { from: 'us4', at: 0.8 },
+    place: [
+      { who: 'us2', at: [-18, 30] },
+      { who: 'us7', at: [-6, 18] },
+      { who: 'us6', at: [-26, 0] },
+      { who: 'us10', at: [2, 6] },
+      { who: 'us5', at: [-40, -7] },
+      { who: 'them9', at: [-36, 5] },
+      { who: 'them10', at: [-36, -5] },
+      { who: 'them7', at: [-26, 24] },
+      { who: 'them6', at: [-14, 4] },
+      { who: 'them11', at: [-30, -20] },
+      { who: 'them2', at: [-10, 26] },
+    ],
+    // Their wide man jumps to you at a random moment, or late enough that he has stayed.
+    press: [{ who: 'them7', at: [2.0, 5.0] }],
+    runs: [hold('us2', -18, 30), hold('us7', -6, 18), hold('us10', 2, 6), hold('them11', -30, -20), hold('them2', -10, 26)],
+  },
+  {
+    id: 'touchline-trap',
+    kind: 'buildup',
+    title: 'The Touchline Trap',
+    brief: 'You have drifted to the touchline to help your full-back and the press has let the pass come in. Their winger, full-back and midfielder are all converging on you.',
+    passes: [1, 2],
+    limit: 11,
+    shape: { them: '433', block: 'high' },
+    ball: [-34, 31],
+    me: [[-23, -21], [29, 31]],
+    service: { from: 'us2', at: 0.6 },
+    place: [
+      // The 10 has dropped into the inside half-space their midfielder is leaving.
+      { who: 'us10', at: [-11, 12] },
+      { who: 'us7', at: [-4, 31] },
+      { who: 'us6', at: [-26, 4] },
+      { who: 'them7', at: [-14, 24] },
+      { who: 'them2', at: [-2, 28] },
+      { who: 'them10', at: [-8, 19] },
+      // Their 9 waits in the lane to our 6: the bait.
+      { who: 'them9', at: [-25, 11] },
+    ],
+    press: [{ who: 'them10', at: [1.6, 2.0] }],
+    runs: [
+      hold('us10', -11, 12),
+      hold('them9', -25, 11),
+      { who: 'them7', at: 0.6, to: [[-24, 27]], speed: 6.5 },
+      { who: 'them2', at: 0.6, to: [[-4, 30]], speed: 6.5 },
+      { who: 'them10', at: 0.8, to: [[-17, 26]], speed: 6.8 },
+    ],
+  },
+  {
+    id: 'keeper-wall-pass-man-for-man',
+    kind: 'buildup',
+    title: 'Use the Keeper',
+    brief: 'Goal kick, and they have gone man for man everywhere, with their midfielder glued to you. Far up the pitch, the 9 is one against one with their centre-back on halfway.',
+    passes: 2,
+    limit: 14,
+    shape: { them: '433', block: 'high' },
+    ball: [-50, 2],
+    me: [[-43, -41], [11, 13]],
+    service: { from: 'us1', at: 1.0 },
+    place: [
+      { who: 'us4', at: [-44, 10] },
+      { who: 'us5', at: [-44, -10] },
+      { who: 'us6', at: [-34, 0] },
+      { who: 'us9', at: [-2, 0] },
+      { who: 'us7', at: [-10, 30] },
+      { who: 'them10', at: [[1.5, 2.5], [-0.5, 0.5]], rel: 'me' },
+      { who: 'them9', at: [-40, 0] },
+      { who: 'them4', at: [-3, 2] },
+      { who: 'them5', at: [-3, -6] },
+      { who: 'them7', at: [-32, 20] },
+      { who: 'them11', at: [-32, -20] },
+      { who: 'them8', at: [-42, -8] },
+      { who: 'them6', at: [-31, 1] },
+    ],
+    press: [{ who: 'them10', at: [2.0, 2.4] }],
+    // Man for man: every outfield player has someone on him.
+    runs: [
+      { who: 'us9', at: 3.5, to: [[24, [-3, 3]]], speed: 7.6 },
+      hold('them7', -32, 20),
+      hold('them11', -32, -20),
+      hold('them9', -43, 9),
+      hold('them8', -42, -8),
+      hold('them6', -31, 1),
+    ],
+  },
+  {
+    id: 'bait-and-release',
+    kind: 'buildup',
+    title: 'Bait the Press',
+    brief: 'You have the ball facing forward with a little time. Their 10 and a midfielder hover a few metres off you, and right now every forward lane is covered.',
+    passes: [1, 2],
+    shape: { them: '4231', block: 'high' },
+    ball: [-30, 6],
+    me: [[-31, -29], [5, 7]],
+    service: { onBall: true },
+    place: [
+      { who: 'us4', at: [-36, -6] },
+      { who: 'us6', at: [-24, -2] },
+      { who: 'us10', at: [-8, 6] },
+      { who: 'us9', at: [-2, 0] },
+      { who: 'us2', at: [-26, 28] },
+      { who: 'them7', at: [-24, 23] },
+      { who: 'them11', at: [-26, -21] },
+      { who: 'them9', at: [-40, 4] },
+      { who: 'them6', at: [8, 1], rel: 'me' },
+      { who: 'them10', at: [7, -6], rel: 'me' },
+    ],
+    runs: [hold('us10', -8, 6), hold('them7', -24, 23), hold('them11', -26, -21), hold('them9', -40, 4)],
+    press: [
+      { who: 'them6', at: [2.2, 2.8] },
+      { who: 'them10', at: [3.5, 4.5] },
+    ],
+  },
+  {
+    id: 'split-and-switch-back-foot',
+    kind: 'buildup',
+    title: 'The Back Foot',
+    brief: 'Your centre-back splits their two strikers with a pass into you. Their whole 4-4-2 has slid across toward the ball.',
+    passes: 1,
+    shape: { them: '442', block: 'high' },
+    ball: [-36, 8],
+    me: [[-23, -21], [2, 4]],
+    service: { from: 'us4', at: 0.7 },
+    place: [
+      { who: 'us3', at: [[-16, -8], -30] },
+      { who: 'us11', at: [-2, -28] },
+      { who: 'us9', at: [4, 0] },
+      { who: 'them6', at: [-12, 6] },
+      { who: 'them8', at: [-12, -4] },
+      { who: 'them7', at: [-22, 23] },
+      { who: 'us6', at: [-28, -1] },
+      { who: 'them11', at: [-10, -8] },
+      { who: 'them3', at: [-2, -16] },
+      { who: 'them9', at: [-28, 10] },
+      { who: 'them10', at: [-31, -6] },
+      { who: 'them2', at: [-16, 28] },
+    ],
+    press: [{ who: 'them6', at: [1.8, 2.2] }],
+    // Held where the shift left them: the ball side is crowded, the far side is open.
+    runs: [hold('us6', -28, -1), hold('us3', [-16, -8], -30), hold('us11', -2, -28), hold('them7', -22, 23), hold('them2', -16, 28), hold('them8', -12, -4), hold('them11', -10, -8), hold('them10', -31, -6)],
+  },
+];

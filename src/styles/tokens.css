@@ -1,0 +1,69 @@
+/* Half-Turn design tokens: "matchday ticket". Cream ticket paper and printer's ink, one red for stamps
+   and calls to action, and club colours on the side bands. Display type is Big Shoulders Display 900
+   (uppercase), small print and data are Courier Prime, barcodes are Libre Barcode 39 Text.
+
+   The player's kit colour (--club) carries text only with --club-ink (app.ts picks white or dark per
+   kit); opponents' bands get their ink from views.ts (white or --ink, whichever contrasts more).
+
+   Contrast (WCAG 2.x):
+   ink on paper 16.1:1, on paper-2 14.2:1; ink-2 on paper 7.0:1, on paper-2 6.2:1;
+   red on paper 5.5:1 (paper on red the same), red on paper-2 4.8:1; green on paper 6.1:1;
+   blue on paper 8.2:1; paper on the stadium night 17.7:1. Club bands: worst case 4.56:1
+   (white on Racing Richese #0e7fa6). Perforation rule (#b9ad94) is decoration only; borders that
+   mark a control use --rule-2 (3.6:1) or ink. */
+:root {
+  color-scheme: dark;
+
+  --paper: #fbf6ea;
+  --paper-2: #f1e7d0;
+  --ink: #1a1a1a;
+  --ink-2: #5c5345;
+  --red: #c8102e;
+  --green: #1d6b3c;
+  --blue: #1f3fae;
+  --rule: #b9ad94;
+  --rule-2: #8c7f66;
+  --night: #0f1012;
+  --night-ink: #e9e3d4;
+
+  /* The logo's split: ink on top, red below the line. */
+  --grad-split: linear-gradient(180deg, var(--ink) 56%, var(--red) 56%);
+
+  --club: #0f6b43;
+  --club-ink: #ffffff;
+
+  /* Player-rating scale, low to high (chip fills). Text on bad/great/elite is --paper, else --ink:
+     paper on bad 5.5:1, ink on poor 5.9:1, ok 11.0:1, good 8.2:1, paper on great 6.1:1, elite 8.2:1. */
+  --r-bad: #c8102e;
+  --r-poor: #e8772e;
+  --r-ok: #f2c94c;
+  --r-good: #8cc152;
+  --r-great: #1d6b3c;
+  --r-elite: #1f3fae;
+
+  --sans: 'Inter', system-ui, sans-serif;
+  --display: 'Big Shoulders Display', 'Arial Narrow', 'Inter', sans-serif;
+  --mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --barcode: 'Libre Barcode 39 Text', var(--mono);
+
+  --ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swing: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--night-ink);
+  font-family: var(--sans);
+  font-feature-settings: 'tnum' 1;
+}
+canvas {
+  display: block;
+}
+.hide {
+  display: none !important;
+}

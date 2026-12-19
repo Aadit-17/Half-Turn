@@ -1,0 +1,104 @@
+/* Desktop-only page for phones, in the matchday-ticket style (tokens from styles/tokens.css). */
+.mo {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(29 107 60 / 0.55), transparent 70%),
+    var(--night, #0f1012);
+  overflow-y: auto;
+}
+.mo-ticket {
+  position: relative;
+  width: min(440px, 100%);
+  box-sizing: border-box;
+  padding: 22px 20px 18px;
+  border-radius: 8px;
+  background: var(--paper, #fbf6ea);
+  color: var(--ink, #1a1a1a);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+}
+.mo-small,
+.mo-url,
+.mo-status {
+  margin: 0;
+  font: 700 12px/1.4 'Courier Prime', 'Courier New', monospace;
+  letter-spacing: 0.08em;
+  color: var(--ink-2, #5c5345);
+}
+.mo-logo {
+  margin: 6px 0 10px;
+  font: 900 clamp(56px, 18vw, 84px)/0.9 'Big Shoulders Display', Impact, sans-serif;
+  color: var(--ink, #1a1a1a);
+  background: var(--grad-split, linear-gradient(180deg, #1a1a1a 56%, #c8102e 56%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.mo-gate {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mo-stamp {
+  flex: none;
+  margin: 0 4px 0 0;
+  padding: 6px 10px;
+  border: 3px double var(--red, #c8102e);
+  color: var(--red, #c8102e);
+  font: 900 15px/1 'Big Shoulders Display', Impact, sans-serif;
+  text-align: center;
+  transform: rotate(9deg);
+  mix-blend-mode: multiply;
+}
+.mo-lead,
+.mo-note {
+  margin: 0 0 12px;
+  font: 700 15px/1.45 'Courier Prime', 'Courier New', monospace;
+}
+.mo-note {
+  margin: 0;
+}
+.mo-tear {
+  margin: 16px -20px 14px;
+  border-top: 3px dashed var(--rule, #b9ad94);
+}
+.mo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mo-btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  border: 0;
+  padding: 12px 14px;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink, #1a1a1a);
+  font: 700 14px/1.2 'Courier Prime', 'Courier New', monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px var(--ink, #1a1a1a);
+}
+.mo-go {
+  background: var(--red, #c8102e);
+  color: var(--paper, #fbf6ea);
+  box-shadow: none;
+}
+.mo-btn:focus-visible {
+  outline: 3px solid var(--red, #c8102e);
+  outline-offset: 2px;
+}
+.mo-status {
+  min-height: 1.4em;
+  margin-top: 10px;
+  color: var(--green, #1d6b3c);
+}
+.mo-url {
+  margin-top: 4px;
+  text-align: center;
+}
