@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "sim": "npx -y tsx scripts/moments.ts 60 && npx -y tsx scripts/dribble.ts && npx -y tsx scripts/through.ts && npx -y tsx scripts/touchline.ts && npx -y tsx scripts/catalogue.ts && npx -y tsx scripts/rules.ts && npx -y tsx scripts/movement.ts && npx -y tsx scripts/receive.ts && npx -y tsx scripts/solo.ts"
+    "sim": "npx -y tsx scripts/moments.ts 60 && npx -y tsx scripts/dribble.ts && npx -y tsx scripts/through.ts && npx -y tsx scripts/touchline.ts && npx -y tsx scripts/catalogue.ts && npx -y tsx scripts/rules.ts && npx -y tsx scripts/movement.ts && npx -y tsx scripts/receive.ts && npx -y tsx scripts/solo.ts && npx -y tsx scripts/finish.ts && npx -y tsx scripts/deflect.ts"
   },
   "dependencies": {
     "mediabunny": "^1.66.8",

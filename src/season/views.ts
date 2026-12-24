@@ -86,7 +86,7 @@ function masthead(left: string, right: string): string {
   return `<header class="pg-mast">
     <span class="pg-wordmark">Half-Turn</span>
     <span class="pg-mast-mid">${left}</span>
-    <span class="pg-mast-right"><span class="pg-mast-tag">${right}</span><button type="button" class="pg-link pg-mast-menu" data-act="menu">Menu</button></span>
+    <span class="pg-mast-right"><span class="pg-mast-tag">${right}</span><button type="button" class="pg-link pg-mast-menu" data-act="controls">Controls</button><button type="button" class="pg-link pg-mast-menu" data-act="menu">Menu</button></span>
   </header>`;
 }
 
@@ -208,7 +208,7 @@ export function titleView(t: TitleInfo): string {
         <h1 class="pg-logo" aria-label="Half-Turn"><span class="pg-logo-ink">Half-Turn</span></h1>
         <span class="pg-stamp pg-hero-stamp" aria-hidden="true">${stamp}</span>
         <p class="pg-tagline">You are the 8. Look before the ball arrives, then choose.</p>
-        <p class="pg-small pg-hero-foot">First-person football · ${SEASON_LENGTH}-match season</p>
+        <p class="pg-small pg-hero-foot"><span>First-person football · ${SEASON_LENGTH}-match season</span><button type="button" class="pg-link pg-foot-link" data-act="controls">Controls</button></p>
       </header>
       ${form}
       ${kitPicker(t.kit)}
@@ -250,7 +250,7 @@ export function practiceView(p: PracticeInfo): string {
     ${masthead('Training ground', 'Practice')}
     <h2 class="pg-page-title">Practice <span class="pg-stamp pg-inline-stamp" aria-hidden="true">Free entry</span></h2>
     <p class="pg-tagline">Moment after moment against soft opposition, until you've had enough. Nothing here counts toward your season.</p>
-    <p class="pg-note">Press <kbd>P</kbd> or <kbd>Esc</kbd> during play to pause, then end the session.</p>
+    <p class="pg-note">Press <kbd>P</kbd> or <kbd>Esc</kbd> during play to pause, then end the session. <kbd>H</kbd> shows the controls any time.</p>
     ${summary}
     <p class="pg-label pg-mt">Pace</p>
     <div class="pg-seg" role="group" aria-label="Pace">

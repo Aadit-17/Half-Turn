@@ -11,6 +11,7 @@ import { newSeed } from './rng';
 import { fmtDist, matchGrade, matchStats, seasonGrade, seasonStats } from './stats';
 import { SETTLING_IN, finalScore, form, leagueTable, matchRating, planMatch, scoreBefore, simulateFixture } from './sim';
 import { clearSeason, loadPrefs, loadSeason, savePrefs, saveSeason, type PlayedMatch, type SeasonState } from './store';
+import { openControls } from '../shared/controls';
 import {
   endView,
   fulltimeView,
@@ -55,7 +56,7 @@ export function startSeasonApp(root: HTMLElement, engine: EngineApi): void {
   });
 
   function render(html: string, acts: Record<string, () => void>): void {
-    actions = { menu: () => title(false), ...acts };
+    actions = { menu: () => title(false), controls: () => void openControls(), ...acts };
     root.innerHTML = html;
     root.classList.remove('hide');
     root.scrollTop = 0;

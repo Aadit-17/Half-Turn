@@ -21,8 +21,6 @@ const SPRINT = 7.4;
 const AIM_CONE = 0.3;
 /** Holding the click this long makes it a lofted ball. */
 const LOB_HOLD_MS = 280;
-/** A second click inside this window turns a pass into a through ball. */
-const DOUBLE_MS = 220;
 /** Holding Space this long reaches full shot power. */
 const SHOT_CHARGE_MS = 700;
 /** The result card ignores clicks and keys this long, so input meant for play doesn't skip it. */
@@ -91,7 +89,6 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
   let firstMoment = true;
   let queued: { action: Action; target: Actor | null; power: number } | null = null;
   let clickDown: number | null = null;
-  let pendingClick: { timer: number; target: Actor | null } | null = null;
   let spaceDown: number | null = null;
   let aimed: Actor | null = null;
   let tagged: Actor[] = [];
@@ -174,22 +171,15 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
       return;
     }
     if (mode !== 'live' || !(locked() || freeLook)) return;
+    // Right-click plays the ball in behind, into the run of whoever you're facing.
     if (e.button === 2) {
-      act('loft', aimed);
+      act('through', aimed);
       return;
     }
     if (e.button !== 0) return;
     // Off the ball a click is a tackle, so it fires at once.
     if (!onTheBall()) {
       act('pass', aimed);
-      return;
-    }
-    if (pendingClick) {
-      clearTimeout(pendingClick.timer);
-      const target = pendingClick.target ?? aimed;
-      pendingClick = null;
-      clickDown = null;
-      act('through', target);
       return;
     }
     clickDown = performance.now();
@@ -199,25 +189,7 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
     const held = performance.now() - clickDown;
     clickDown = null;
     if (mode !== 'live') return;
-    if (held >= LOB_HOLD_MS) {
-      act('loft', aimed);
-      return;
-    }
-    // Wait briefly for a second click before committing to a plain pass, unless someone is on him:
-    // under pressure the pass goes at once.
-    const target = aimed;
-    const m = match;
-    if (m && m.ball.owner === m.me && m.actors.some((o) => o.team !== 0 && Math.hypot(o.pos.x - m.me.pos.x, o.pos.z - m.me.pos.z) < 2.5)) {
-      act('pass', target);
-      return;
-    }
-    pendingClick = {
-      target,
-      timer: window.setTimeout(() => {
-        pendingClick = null;
-        if (mode === 'live') act('pass', target);
-      }, DOUBLE_MS),
-    };
+    act(held >= LOB_HOLD_MS ? 'loft' : 'pass', aimed);
   });
   addEventListener('contextmenu', (e) => {
     if (mode !== 'idle') e.preventDefault();
@@ -308,6 +280,14 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
     if (mode === 'scan' && (e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
       e.preventDefault();
       begin();
+      return;
+    }
+    // H: the controls reference, on the pause menu.
+    if (e.code === 'KeyH' && !e.repeat) {
+      if (mode === 'live' || mode === 'intro' || mode === 'scan') {
+        pause();
+        hud.togglePauseControls();
+      } else if (mode === 'paused') hud.togglePauseControls();
       return;
     }
     // Esc while the pointer is locked never arrives here: the browser drops the lock and that pauses.
@@ -583,7 +563,7 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
       const h = screen(best.pos.x, 2.15, best.pos.z) ?? screen(best.pos.x, 1.8, best.pos.z);
       const onBall = m.ball.owner === m.me || m.ball.intended === m.me;
       const running = Math.hypot(best.vel.x, best.vel.z) > 5;
-      hud.aimAt(h && { x: h.x, y: h.y, label: `${best.num} · ${best.label}`, hint: onBall ? (running ? 'running · double-click to play him in' : 'click to pass') : 'facing' });
+      hud.aimAt(h && { x: h.x, y: h.y, label: `${best.num} · ${best.label}`, hint: onBall ? (running ? 'running · right-click to play him in' : 'click to pass') : 'facing' });
       ring.position.set(best.pos.x, 0.03, best.pos.z);
       ring.visible = true;
     } else {
@@ -612,7 +592,7 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
 
     let text: string | null = null;
     if (queued) text = queued.action === 'shoot' ? 'Hitting it first time' : `First time to ${queued.target?.label ?? 'space'}`;
-    else if (m.ball.owner === me) text = aimed ? `Click pass · double-click in behind · hold to lob · Space shoot` : 'Face a teammate to pass · Space to shoot';
+    else if (m.ball.owner === me) text = aimed ? `Click pass · right-click in behind · hold to lob · Space shoot` : 'Face a teammate to pass · Space to shoot';
     else if (m.ball.intended === me) text = 'Coming to you. Check your shoulders · F to let it run';
     else if (mo?.kind === 'press' && m.ball.owner?.team === 1) text = 'Cut the lane, or get tight and press Space to tackle';
     else if (mo?.receiving && receivedAt < 0) text = 'Look around before it comes to you';
@@ -1179,8 +1159,6 @@ export function createEngine(stage: HTMLElement, hudRoot: HTMLElement): EngineAp
         queued = null;
         clickDown = null;
         spaceDown = null;
-        if (pendingClick) clearTimeout(pendingClick.timer);
-        pendingClick = null;
         receivedAt = -1;
         shouted = false;
         camera.fov = 74;

@@ -74,6 +74,8 @@ export interface Ball {
   protectedFor: Actor | null;
   /** The intended receiver was offside when this pass was played. */
   offside: Actor | null;
+  /** Came off this man (not controlled) since it was last played: still a loose ball, not his. */
+  deflectedBy: Actor | null;
 }
 
 export type MatchEvent =
@@ -131,6 +133,7 @@ export class Match {
     kickedAt: -10,
     protectedFor: null,
     offside: null,
+    deflectedBy: null,
   };
   events: MatchEvent[] = [];
   over = false;
@@ -182,6 +185,7 @@ export class Match {
 
   give(a: Actor) {
     this.ball.protectedFor = null;
+    this.ball.deflectedBy = null;
     this.ball.offside = null;
     this.ball.owner = a;
     this.heldFrom = this.t;
@@ -252,6 +256,7 @@ export class Match {
     b.intended = best;
     b.meet = p(me.pos.x + d.x * bestAlong, me.pos.z + d.z * bestAlong);
     b.lastTouch = me;
+    b.deflectedBy = null;
     best.target = b.meet;
     best.targetSpeed = best.sprint;
     best.think = 0.6;
@@ -344,6 +349,7 @@ export class Match {
     b.vel = vel;
     b.kind = kind;
     b.lastTouch = kicker;
+    b.deflectedBy = null;
     b.protectedFor = null;
     b.offside = receiver && this.isOffside(kicker, receiver) ? receiver : null;
     b.intended = receiver;
@@ -538,13 +544,13 @@ export class Match {
         this.goalBy = side > 0 ? 0 : 1;
         this.emit({ type: 'goal', t: this.t, team: side > 0 ? 0 : 1, scorer: b.lastTouch });
       } else {
-        this.emit({ type: 'out', t: this.t, last: b.lastTouch });
+        this.emit({ type: 'out', t: this.t, last: b.deflectedBy ?? b.lastTouch });
       }
       this.over = true;
       return;
     }
     if (Math.abs(b.pos.z) > HALF_W + 0.2) {
-      this.emit({ type: 'out', t: this.t, last: b.lastTouch });
+      this.emit({ type: 'out', t: this.t, last: b.deflectedBy ?? b.lastTouch });
       this.over = true;
     }
   }
@@ -592,6 +598,8 @@ export class Match {
       const sn = Math.sin(ang);
       b.vel = { x: (b.vel.x * c - b.vel.z * sn) * k, y: Math.max(b.vel.y, this.rng.range(0.5, 2.5)), z: (b.vel.x * sn + b.vel.z * c) * k };
       best.kickCooldown = 0.35;
+      // It isn't his: a loose ball until somebody controls it (the referee's cut-out needs a control).
+      b.deflectedBy = best;
       return;
     }
     const from = b.lastTouch;
@@ -652,6 +660,7 @@ export class Match {
       this.ball.kind = 'loose';
       this.ball.intended = null;
       this.ball.lastTouch = by;
+      this.ball.deflectedBy = null;
       this.ball.vel = { x: Math.cos(ang) * 4, y: 0, z: Math.sin(ang) * 4 };
       by.kickCooldown = 0.15;
     }
@@ -1339,6 +1348,86 @@ export class Match {
     a.targetSpeed = Math.min(a.sprint, sp + 1);
   }
 
+  /**
+   * In range of goal: shoot, or carry it closer while nobody is on him. False hands the ball back to the
+   * passing logic (no angle, or a wall of bodies in front and time to look up).
+   */
+  private attackGoal(a: Actor, goalX: number, dir: number, D: number): boolean {
+    const b = this.ball;
+    const at = p(b.pos.x, b.pos.z);
+    const view = mouthAngle(at, goalX);
+    if (view < 0.22) return false;
+    const press = this.nearestOutfield(a.team, a.pos);
+    const keeper = this.actors.find((o) => o.team !== a.team && o.isGK);
+    const kd = keeper ? dist(keeper.pos, a.pos) : Infinity;
+    // Outfield men inside the cone from the ball to the posts: they'd block it.
+    const gx = goalX - at.x;
+    let inCone = 0;
+    for (const o of this.actors) {
+      if (o.team === a.team || o.isGK) continue;
+      const f = (o.pos.x - at.x) / gx;
+      if (f < 0.03 || f > 0.92) continue;
+      if (Math.abs(o.pos.z - (at.z + (0 - at.z) * f)) < GOAL_HALF * f + 0.45) inCone++;
+    }
+    // A touch to set it (a first-time finish is rarer than a controlled one), unless he's about to lose it.
+    const settled = this.t - this.heldFrom > 0.15 || press < 1.2;
+    if (settled) {
+      const shoot =
+        (D < 12 && view > 0.3) ||
+        (press < 2.2 && D < 20) ||
+        (press < 1.8 && D < 25 && inCone === 0) ||
+        (kd < 5 && D < 18);
+      if (shoot) {
+        this.aiShot(a, goalX, D, keeper ?? null);
+        return true;
+      }
+    }
+    if (press < 2.2 && settled) return false;
+    // Time on the ball and grass ahead: run at goal, towards the middle, to finish from closer in.
+    const blocked = this.actors.some((o) => o.team !== a.team && !o.isGK && (o.pos.x - a.pos.x) * dir > 0 && (o.pos.x - a.pos.x) * dir < 5 && Math.abs(o.pos.z - a.pos.z) < 2.2);
+    if (blocked && settled) {
+      if (D < 23 && inCone === 0) {
+        this.aiShot(a, goalX, D, keeper ?? null);
+        return true;
+      }
+      return false;
+    }
+    a.target = p(goalX - dir * 9, a.pos.z * 0.55);
+    a.targetSpeed = a.sprint * 0.88;
+    return true;
+  }
+
+  /** An AI finish: low and to the side the keeper has left open, mostly; struck harder from further out. */
+  private aiShot(a: Actor, goalX: number, D: number, keeper: Actor | null) {
+    const b = this.ball;
+    let side = this.rng.sign();
+    if (keeper) {
+      // Where the keeper stands, seen from the ball, projected onto the goal line.
+      const kx = keeper.pos.x - b.pos.x;
+      const f = Math.abs(kx) > 0.3 ? (goalX - b.pos.x) / kx : 1;
+      const kz = b.pos.z + (keeper.pos.z - b.pos.z) * f;
+      const far = GOAL_HALF - kz > kz + GOAL_HALF ? 1 : -1;
+      side = this.rng.next() < 0.8 ? far : -far;
+    }
+    // Nobody finishes like a machine: the strike drifts, more from range and with a man on him.
+    const press = this.nearestOutfield(a.team, a.pos);
+    const shank = 0.35 + D * 0.03 + Math.max(0, D - 16) * 0.14 + (press < 1.5 ? 0.35 : 0);
+    const miss = (this.rng.next() + this.rng.next() - 1) * 2 * shank;
+    const aimZ = side * (GOAL_HALF - this.rng.range(0.35, 1.1)) + miss;
+    const power = D < 12 ? this.rng.range(0.55, 0.85) : D < 18 ? this.rng.range(0.7, 0.95) : this.rng.range(0.8, 1);
+    const T = D / (15 + 14 * power);
+    const h = (this.rng.next() < 0.25 ? this.rng.range(1.3, 2.1) : this.rng.range(0.15, 0.9)) + Math.abs(this.rng.next() + this.rng.next() - 1) * shank;
+    const lift = (h - BALL_R + 0.5 * G * T * T) / T;
+    this.shoot(a, unit(goalX - b.pos.x, aimZ - b.pos.z), lift, power);
+  }
+
+  /** Nearest outfield opponent (the keeper doesn't press). */
+  private nearestOutfield(team: Team, at: P) {
+    let m = Infinity;
+    for (const o of this.actors) if (o.team !== team && !o.isGK) m = Math.min(m, dist(o.pos, at));
+    return m;
+  }
+
   /** AI with the ball: shoot in range, otherwise hold briefly and pass to the most open teammate. */
   private carrierBrain(a: Actor) {
     // A scenario's server waits for the script to play the ball.
@@ -1350,12 +1439,7 @@ export class Match {
     const dir = a.team === 0 ? 1 : -1;
     const goalX = dir * HALF_L;
     const toGoal = Math.hypot(goalX - a.pos.x, a.pos.z);
-    if (toGoal < 26 && Math.abs(a.pos.z) < 18 && this.t > a.holdUntil - 0.3) {
-      const aimZ = this.rng.sign() * this.rng.range(1.5, 3.2);
-      const d = unit(goalX - a.pos.x, aimZ - a.pos.z);
-      this.shoot(a, d, this.rng.range(1, 3.5), this.rng.range(0.75, 1));
-      return;
-    }
+    if (toGoal < 27 && Math.abs(a.pos.z) < 20 && this.attackGoal(a, goalX, dir, toGoal)) return;
     const pressure = this.nearestOpp(a.team, a.pos);
     // The player still has passes to make: give it back as soon as his lane is open, unless this man
     // is already in on goal, which beats any return pass.
@@ -1490,4 +1574,10 @@ export function threat(at: P) {
   const wide = Math.min(1, Math.abs(at.z) / HALF_W);
   const box = at.x > 36 && Math.abs(at.z) < 20 ? 0.08 : 0;
   return 0.01 + 0.35 * u ** 4 * (1 - wide * wide * 0.6) + box;
+}
+
+/** Angle (radians) the goal mouth at goalX subtends from a spot. */
+function mouthAngle(at: P, goalX: number) {
+  const gx = Math.abs(goalX - at.x);
+  return Math.abs(Math.atan2(GOAL_HALF - at.z, gx) - Math.atan2(-GOAL_HALF - at.z, gx));
 }

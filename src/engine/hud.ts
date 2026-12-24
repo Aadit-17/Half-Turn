@@ -1,5 +1,6 @@
 import type { MomentResult, MomentSpec } from '../shared/types';
 import './hud.css';
+import { controlsHtml } from '../shared/controls';
 
 const el = (tag: string, cls: string, parent: HTMLElement, html = '') => {
   const e = document.createElement(tag);
@@ -214,36 +215,49 @@ export class Hud {
   }
 
   intro(spec: MomentSpec, title: string, brief: string, first: boolean) {
-    this.card.className = 'ft-card ft-intro';
+    this.card.className = `ft-card ft-intro${first ? ' ft-wide' : ''}`;
     this.card.innerHTML = `
       <div class="ft-strip" style="background:${spec.club.color}"></div>
       <p class="ft-kicker">${spec.minute}′ · ${esc(title)}${spec.note ? ` · <span class="ft-note">${esc(spec.note)}</span>` : ''}</p>
       <p class="ft-brief">${esc(brief)}</p>
-      ${
-        first
-          ? `<ul class="ft-controls">
-        <li><kbd>Mouse</kbd> look around</li>
-        <li><kbd>W A S D</kbd> move · <kbd>Shift</kbd> sprint</li>
-        <li><kbd>Click</kbd> pass to who you're facing · <kbd>Double-click</kbd> through ball · <kbd>Hold</kbd> lob</li>
-        <li><kbd>Space</kbd> shoot (hold for power) · off the ball, <kbd>Space</kbd> tackles</li>
-        <li><kbd>1</kbd>–<kbd>4</kbd> pass to a tagged teammate · click before it arrives to play it first time</li>
-        <li><kbd>F</kbd> let a pass run through to the man behind you · watch the offside line</li>
-      </ul>`
-          : ''
-      }
-      <p class="ft-go">Click to step onto the pitch and look around</p>`;
+      ${first ? `<div class="ft-controls">${controlsHtml()}</div>` : ''}
+      <p class="ft-go">Click to step onto the pitch and look around · <kbd>H</kbd> controls</p>`;
   }
 
-  paused(quitLabel: string, onResume: () => void, onQuit: () => void) {
-    this.card.className = 'ft-card ft-intro ft-paused';
-    this.card.innerHTML = `<p class="ft-kicker">Paused</p>
-      <div class="ft-menu">
-        <button type="button" class="ft-btn" data-resume>Resume</button>
-        <button type="button" class="ft-btn ft-btn-2" data-quit>${esc(quitLabel)}</button>
-      </div>
-      <p class="ft-go">P or Esc pauses</p>`;
+  /** The pause menu; with `controls` it shows the controls reference instead (H toggles it). */
+  paused(quitLabel: string, onResume: () => void, onQuit: () => void, controls = false) {
+    this.pausedArgs = [quitLabel, onResume, onQuit];
+    this.pauseControls = controls;
+    if (controls) {
+      this.card.className = 'ft-card ft-intro ft-paused ft-wide';
+      this.card.innerHTML = `<p class="ft-kicker">Paused · Controls</p>
+        <div class="ft-controls">${controlsHtml()}</div>
+        <div class="ft-menu ft-menu-row">
+          <button type="button" class="ft-btn" data-resume>Resume</button>
+          <button type="button" class="ft-btn ft-btn-2" data-back>Back</button>
+        </div>`;
+      this.card.querySelector<HTMLButtonElement>('[data-back]')!.onclick = () => this.paused(quitLabel, onResume, onQuit, false);
+    } else {
+      this.card.className = 'ft-card ft-intro ft-paused';
+      this.card.innerHTML = `<p class="ft-kicker">Paused</p>
+        <div class="ft-menu">
+          <button type="button" class="ft-btn" data-resume>Resume</button>
+          <button type="button" class="ft-btn ft-btn-2" data-controls>Controls</button>
+          <button type="button" class="ft-btn ft-btn-2" data-quit>${esc(quitLabel)}</button>
+        </div>
+        <p class="ft-go">P or Esc pauses · H controls</p>`;
+      this.card.querySelector<HTMLButtonElement>('[data-controls]')!.onclick = () => this.paused(quitLabel, onResume, onQuit, true);
+      this.card.querySelector<HTMLButtonElement>('[data-quit]')!.onclick = onQuit;
+    }
     this.card.querySelector<HTMLButtonElement>('[data-resume]')!.onclick = onResume;
-    this.card.querySelector<HTMLButtonElement>('[data-quit]')!.onclick = onQuit;
+  }
+
+  private pausedArgs: [string, () => void, () => void] | null = null;
+  private pauseControls = false;
+
+  /** H on the pause menu: flip between the menu and the controls. */
+  togglePauseControls() {
+    if (this.pausedArgs) this.paused(...this.pausedArgs, !this.pauseControls);
   }
 
   result(r: MomentResult) {

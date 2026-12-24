@@ -114,6 +114,9 @@ export class Referee {
             this.endAt = null;
             m.feedMe = false;
           }
+          // His own pass back at his feet (off a defender, or a ball nobody took): it never reached anyone,
+          // so a later loss is him being robbed, not that pass cut out.
+          this.myPass = null;
           this.stats.touches++;
           this.stats.receptions++;
           this.receivedT = m.t;

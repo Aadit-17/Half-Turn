@@ -28,12 +28,13 @@ out of 10 every game.
 | Mouse | Look around |
 | W A S D, Shift | Move, sprint |
 | Click | Pass to the teammate you're facing |
-| Double-click / E | Through ball into his run |
-| Hold click / right-click | Lofted pass |
+| Right-click / E | Through ball into his run |
+| Hold click | Lofted pass |
 | Space | Shoot (hold for power); off the ball, tackle |
 | 1–4 | Pass to a tagged teammate |
 | F | Let the ball run through to the man behind you |
 | P / Esc | Pause |
+| H | Controls reference (also in the pause menu and on the title screen) |
 | R, then V / F / D | On a result: replay, switch view, clip shape, download clip |
 
 ## Running it
